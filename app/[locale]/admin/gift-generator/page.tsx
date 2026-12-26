@@ -111,7 +111,7 @@ type ThemeKey = keyof typeof THEMES
 export default function GiftCardGenerator() {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [passwordInput, setPasswordInput] = useState('')
-  const [authError, setAuthError] = useState(false)
+  const [authError, setAuthError] = useState('')
   const [isVerifying, setIsVerifying] = useState(false)
 
   const [formData, setFormData] = useState({
@@ -129,18 +129,20 @@ export default function GiftCardGenerator() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsVerifying(true)
-    setAuthError(false)
+    setAuthError('')
     
     try {
       const result = await verifyAdminPassword(passwordInput)
       if (result.success) {
         setIsAuthenticated(true)
+      } else if (result.retryAfterMinutes) {
+        setAuthError(`Πολλές προσπάθειες. Δοκιμάστε ξανά σε ${result.retryAfterMinutes} λεπτά.`)
       } else {
-        setAuthError(true)
+        setAuthError('Λάθος κωδικός. Προσπαθήστε ξανά.')
       }
     } catch (error) {
       console.error(error)
-      setAuthError(true)
+      setAuthError('Κάτι πήγε στραβά. Προσπαθήστε ξανά.')
     } finally {
       setIsVerifying(false)
     }
@@ -215,7 +217,7 @@ export default function GiftCardGenerator() {
                 className={`w-full p-3 border rounded-lg outline-none transition-all ${authError ? 'border-red-300 bg-red-50 focus:border-red-500' : 'border-stone-200 bg-stone-50 focus:border-olive-500 focus:ring-2 focus:ring-olive-500/20'}`}
                 autoFocus
               />
-              {authError && <p className="text-red-500 text-xs mt-2 text-left">Λάθος κωδικός. Προσπαθήστε ξανά.</p>}
+              {authError && <p className="text-red-500 text-xs mt-2 text-left">{authError}</p>}
             </div>
             <button 
               type="submit"

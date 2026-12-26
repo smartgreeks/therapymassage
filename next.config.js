@@ -1,34 +1,4 @@
 /** @type {import('next').NextConfig} */
-const isProd = process.env.NODE_ENV === 'production'
-// CSP for App Router with Google Maps support
-// Allows necessary resources for maps and package calculator
-const csp = [
-  "default-src 'self'",
-  "base-uri 'self'",
-  "frame-ancestors 'self'",
-  "form-action 'self'",
-  // Allow Next.js scripts and Google Maps scripts
-  `script-src 'self' 'unsafe-inline' 'unsafe-eval' ${isProd ? "https://maps.googleapis.com https://maps.gstatic.com" : "'unsafe-eval' 'strict-dynamic' 'unsafe-inline' http://localhost:3000 http://localhost:3001 http://localhost:*"}`,
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://maps.googleapis.com", // Keep for CSS-in-JS compatibility
-  "img-src 'self' data: blob: https://maps.googleapis.com https://maps.gstatic.com https://*.googleapis.com https://*.gstatic.com",
-  "connect-src 'self' https: https://maps.googleapis.com https://maps.gstatic.com",
-  "font-src 'self' data: https://fonts.gstatic.com",
-  "object-src 'none'",
-  "upgrade-insecure-requests"
-].join('; ')
-
-const securityHeaders = [
-  { key: 'Content-Security-Policy', value: csp },
-  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  { key: 'X-Content-Type-Options', value: 'nosniff' },
-  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-  { key: 'Permissions-Policy', value: 'geolocation=(), microphone=(), camera=()' },
-  // COOP/Isolation
-  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
-  // HSTS (only meaningful over HTTPS)
-  { key: 'Strict-Transport-Security', value: 'max-age=15552000; includeSubDomains' }, // ~180 days
-]
-
 const nextConfig = {
   images: {
     // The hero is pre-encoded at build time; use faster encoding for other images.
@@ -62,6 +32,11 @@ const nextConfig = {
       {
         source: '/(.*)',
         headers: [
+          {
+            // Browsers ignore this over plain HTTP, so local development is unaffected.
+            key: 'Strict-Transport-Security',
+            value: 'max-age=15552000', // 180 days
+          },
           {
             key: 'X-Frame-Options',
             value: 'DENY',
